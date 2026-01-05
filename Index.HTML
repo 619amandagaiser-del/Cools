@@ -1,26 +1,93 @@
-// --- CLOAKING LOGIC ---
-function openStealthApp(gameUrl, title) {
-    // Instead of a direct iframe, we create a "Clean" wrapper
-    const win = document.getElementById('win-explorer'); // or your game window
-    const frame = win.querySelector('iframe');
-    
-    // Masking the Referrer (Makes it harder for Linewize to track)
-    frame.setAttribute('referrerpolicy', 'no-referrer');
-    frame.src = gameUrl;
-    
-    console.log("Stealth Launch: " + title);
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cools - Stealth Launcher</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; background:#0f172a; color:#fff; margin:0; height:100vh; }
+    #desktop { padding:20px; min-height:100vh; background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%); transition:filter .2s,background .2s }
+    #win-explorer { width:100%; height:70vh; border:1px solid rgba(255,255,255,0.05); background:#000; margin-top:12px }
+    iframe { width:100%; height:100%; border:0; }
+    button { background:#2563eb; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer }
+  </style>
+</head>
+<body>
+  <div id="desktop">
+    <h1>Cools — Stealth Launcher</h1>
+    <div>
+      <label for="gameUrl">Game URL:</label>
+      <input id="gameUrl" type="url" placeholder="https://example.com" style="width:60%; padding:6px; margin-left:8px" />
+      <button id="open-btn">Open Stealth</button>
+      <button id="download-btn">Download HTML</button>
+    </div>
 
-// --- CLASSWIZE PANIC (Ctrl + B) ---
-window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key === 'b') {
-        const desk = document.getElementById('desktop');
-        if(desk.style.filter === 'blur(20px)') {
-            desk.style.filter = 'none';
-            desk.style.background = 'radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%)';
-        } else {
-            desk.style.filter = 'blur(20px)';
-            desk.style.background = '#222'; // Looks like a crashed app
-        }
+    <div id="win-explorer" style="margin-top:12px">
+      <iframe src="about:blank" referrerpolicy="no-referrer"></iframe>
+    </div>
+
+    <p style="opacity:.8; font-size:13px">Tip: Press Ctrl+B to trigger Classwize Panic (blur the desktop)</p>
+  </div>
+
+  <script>
+    // --- CLOAKING LOGIC ---
+    function openStealthApp(gameUrl, title) {
+        // Instead of a direct iframe, we create a "Clean" wrapper
+        const win = document.getElementById('win-explorer'); // or your game window
+        const frame = win.querySelector('iframe');
+        
+        // Masking the Referrer (Makes it harder for Linewize to track)
+        frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.src = gameUrl;
+        
+        console.log("Stealth Launch: " + title);
     }
-});
+
+    // Utility: download arbitrary HTML as a .html file (not .txt)
+    function downloadHtml(filename, htmlContent) {
+      if (!filename) filename = 'download.html';
+      if (!filename.toLowerCase().endsWith('.html')) filename += '.html';
+
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      // Free memory
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    // Download the current page as HTML when the Download button is clicked
+    document.getElementById('download-btn').addEventListener('click', () => {
+      const filename = 'cools-page.html';
+      // You can choose to download the full document or a generated fragment.
+      const fullHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
+      downloadHtml(filename, fullHtml);
+    });
+
+    // Wire the open button to the stealth launcher
+    document.getElementById('open-btn').addEventListener('click', () => {
+      const url = document.getElementById('gameUrl').value.trim();
+      if (!url) return alert('Please enter a URL');
+      openStealthApp(url, url);
+    });
+
+    // --- CLASSWIZE PANIC (Ctrl + B) ---
+    window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.key === 'b') {
+            const desk = document.getElementById('desktop');
+            if(desk.style.filter === 'blur(20px)') {
+                desk.style.filter = 'none';
+                desk.style.background = 'radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%)';
+            } else {
+                desk.style.filter = 'blur(20px)';
+                desk.style.background = '#222'; // Looks like a crashed app
+            }
+        }
+    });
+  </script>
+</body>
+</html>
