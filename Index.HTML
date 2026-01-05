@@ -1,0 +1,26 @@
+// --- CLOAKING LOGIC ---
+function openStealthApp(gameUrl, title) {
+    // Instead of a direct iframe, we create a "Clean" wrapper
+    const win = document.getElementById('win-explorer'); // or your game window
+    const frame = win.querySelector('iframe');
+    
+    // Masking the Referrer (Makes it harder for Linewize to track)
+    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.src = gameUrl;
+    
+    console.log("Stealth Launch: " + title);
+}
+
+// --- CLASSWIZE PANIC (Ctrl + B) ---
+window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'b') {
+        const desk = document.getElementById('desktop');
+        if(desk.style.filter === 'blur(20px)') {
+            desk.style.filter = 'none';
+            desk.style.background = 'radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%)';
+        } else {
+            desk.style.filter = 'blur(20px)';
+            desk.style.background = '#222'; // Looks like a crashed app
+        }
+    }
+});
